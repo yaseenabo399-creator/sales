@@ -537,7 +537,7 @@
     const qRole = new URLSearchParams(location.search).get('role');
     if (['admin', 'sales', 'customer'].includes(qRole)) {
       state.role = qRole;
-      // نُبقي الصفحة الافتتاحية على الرئيسية (home) دائماً
+      // يفتح دائماً على الصفحة الرئيسية (home)
       state.tab = 'home';
     }
     render();
