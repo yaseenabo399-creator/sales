@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نبض المبيعات PRO — النسخة الكاملة</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121933;
+      --card-2: #172042;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #4f46e5;
+      --primary-2: #7c3aed;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #243056;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 10px; }
+    .app { width: 100%; max-width: 620px; background: var(--card); border: 1px solid var(--border); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+    header { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 17px; font-weight: 800; }
+    header p { margin: 2px 0 0; font-size: 11px; opacity: 0.9; }
+    .hdr-actions { display: flex; align-items: center; gap: 6px; }
+    select, button, input, textarea { font: inherit; }
+    .role-select { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; padding: 6px 8px; font-weight: 700; font-size: 12px; }
+    .role-select option { color: #0f172a; }
+    .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 10px; padding: 6px 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    main { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 12px; padding-bottom: 84px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 11px; text-align: center; }
+    .stat .lbl { font-size: 11px; color: var(--muted); }
+    .stat .val { font-size: 15px; font-weight: 800; margin-top: 4px; color: #818cf8; }
+    body.light .stat .val { color: var(--primary); }
+    .card { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,0.15); font-size: 13px; flex-wrap: wrap; }
+    .row:last-child { border-bottom: none; }
+    .btn { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; font-size: 12px; }
+    .btn.ok { background: var(--accent); color: #052e16; }
+    .btn.warn { background: var(--warn); color: #1f1300; }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .inp { width: 100%; background: rgba(0,0,0,0.18); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 11px; font-size: 13px; }
+    body.light .inp { background: #f8fafc; }
+    .pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700; background: rgba(79,70,229,0.18); color: #a5b4fc; }
+    body.light .pill { color: var(--primary); }
+    nav { position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--border); background: var(--card); z-index: 20; }
+    nav button { background: none; border: none; color: var(--muted); padding: 10px 4px; font-weight: 700; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    nav button.active { color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+    .toast { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #052e16; font-weight: 800; padding: 9px 16px; border-radius: 999px; font-size: 12px; display: none; z-index: 50; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
+    .modal { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; max-height: 85vh; overflow-y: auto; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printBox, #printBox * { visibility: visible !important; }
+      #printBox { position: fixed; inset: 0; background: #fff; color: #000; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1 id="storeTitle">نبض المبيعات PRO</h1>
+        <p id="storeSub">نظام متكامل للمدير والسيلز والعميل</p>
+      </div>
+      <div class="hdr-actions">
+        <select id="roleSelect" class="role-select">
+          <option value="admin">👑 المدير</option>
+          <option value="sales">🛵 السيلز</option>
+          <option value="customer">🛍️ العميل</option>
+        </select>
+        <button id="themeBtn" class="icon-btn" title="الوضع">☀️</button>
+      </div>
+    </header>
+
+    <main id="view"></main>
+
+    <nav>
+      <button data-tab="home" class="active"><span>📊</span><span>الرئيسية</span></button>
+      <button data-tab="pos"><span>🧾</span><span>البيع</span></button>
+      <button data-tab="products"><span>📦</span><span>السلع</span></button>
+      <button data-tab="orders"><span>🚚</span><span>الأوردرات</span></button>
+      <button data-tab="requests"><span>💬</span><span>الطلبات</span></button>
+      <button data-tab="admin"><span>⚙️</span><span>الإدارة</span></button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="modalBg" class="modal-bg">
+    <div class="modal">
+      <div class="row" style="padding-top:0">
+        <strong id="modalTitle">تفاصيل</strong>
+        <button class="btn ghost" id="modalClose">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="printBox" style="display:none"></div>
+
+  <script>
+    const KEY = 'nabd_pro_full_v1';
+    const SEED = {
+      settings: {
+        storeName: 'نبض المبيعات PRO',
+        storeAddress: 'شارع الجمهورية، وسط المدينة',
+        storePhone: '01000000000',
+        currency: 'ج.م',
+        pin: '1234',
+        sales: ['كريم حسن', 'منى عادل', 'أحمد سمير']
+      },
+      products: [
+        { id: 'p1', name: 'تيشيرت قطن بريميوم', cat: 'ملابس', price: 350, cost: 210, stock: 25 },
+        { id: 'p2', name: 'سماعة لاسلكية PRO', cat: 'إلكترونيات', price: 850, cost: 550, stock: 9 },
+        { id: 'p3', name: 'حقيبة ظهر عملية', cat: 'إكسسوارات', price: 620, cost: 400, stock: 14 }
+      ],
+      orders: [
+        { id: 'INV-1001', customer: 'محمود إبراهيم', phone: '01099887766', address: 'برج النيل', sales: 'كريم حسن', pay: 'cash', total: 700, notified: false, confirmed: false, rating: 0 },
+        { id: 'INV-1002', customer: 'سارة علي', phone: '01122334455', address: 'الحي الجديد', sales: 'منى عادل', pay: 'credit', total: 850, notified: true, confirmed: true, rating: 5 }
+      ],
+      requests: [
+        { id: 'REQ-1', customer: 'سارة علي', item: 'باور بانك 20000', status: 'pending', reply: '' }
+      ],
+      expenses: [
+        { id: 'e1', title: 'إيجار ودعاية', amount: 450 }
+      ]
+    };
+
+    function loadData() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY));
+        if (raw && raw.settings && Array.isArray(raw.products) && Array.isArray(raw.orders)) return raw;
+      } catch {}
+      return JSON.parse(JSON.stringify(SEED));
+    }
+
+    const state = { tab: 'home', role: 'admin', light: false, cart: [], data: loadData() };
+
+    function saveData() {
+      try { localStorage.setItem(KEY, JSON.stringify(state.data)); } catch {}
+    }
+
+    function fmt(n) {
+      return `${Number(n || 0).toLocaleString('ar-EG')} ${state.data.settings.currency || 'ج.م'}`;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = 'none'; }, 2000);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBg').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('modalBg').style.display = 'none';
+    }
+
+    function render() {
+      const roleLabels = { admin: 'المدير', sales: 'السيلز', customer: 'العميل' };
+      document.getElementById('storeTitle').textContent = state.data.settings.storeName;
+      document.getElementById('storeSub').textContent = `${state.data.settings.storeAddress} • وضع: ${roleLabels[state.role]}`;
+      document.getElementById('roleSelect').value = state.role;
+      document.body.classList.toggle('light', state.light);
+      document.getElementById('themeBtn').textContent = state.light ? '🌙' : '☀️';
+      document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+
+      const view = document.getElementById('view');
+      const totalSales = state.data.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const totalExp = state.data.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+      if (state.tab === 'home') {
+        const confirmedCount = state.data.orders.filter(o => o.confirmed).length;
+        const collectionRate = state.data.orders.length ? Math.round((confirmedCount / state.data.orders.length) * 100) : 0;
+        const lowStock = state.data.products.filter(p => Number(p.stock || 0) <= 10);
+        const chartItems = [...state.data.orders].slice(0, 6).reverse();
+        const maxVal = Math.max(1, ...chartItems.map(i => Number(i.total || 0)));
+        const barsSvg = chartItems.map((inv, idx) => {
+          const h = Math.max(10, Math.round((Number(inv.total || 0) / maxVal) * 56));
+          const x = idx * 48 + 14;
+          const y = 68 - h;
+          return `<g><rect x="${x}" y="${y}" width="26" height="${h}" rx="6" fill="url(#barGrad)" /><text x="${x + 13}" y="82" text-anchor="middle" font-size="9" fill="#94a3b8">${inv.id.replace('INV-', '')}</text></g>`;
+        }).join('');
+
+        view.innerHTML = `
+          <div class="grid-3">
+            <div class="stat"><div class="lbl">المبيعات</div><div class="val">${fmt(totalSales)}</div></div>
+            <div class="stat"><div class="lbl">المصروفات</div><div class="val">${fmt(totalExp)}</div></div>
+            <div class="stat"><div class="lbl">تحصيل / ذمم</div><div class="val">${collectionRate}%</div></div>
+          </div>
+
+          <div class="card">
+            <div class="row" style="padding-top:0">
+              <strong>نبض الفواتير الأخيرة</strong>
+              <button class="btn ghost" id="homeCsvBtn">تصدير CSV</button>
+            </div>
+            <svg viewBox="0 0 300 90" style="width:100%;height:110px;display:block">
+              <defs>
+                <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#6366f1" />
+                  <stop offset="100%" stop-color="#a855f7" />
+                </linearGradient>
+              </defs>
+              ${barsSvg || '<text x="150" y="45" text-anchor="middle" font-size="11" fill="#94a3b8">لا توجد فواتير بعد</text>'}
+            </svg>
+          </div>
+
+          ${lowStock.length ? `
+            <div class="card" style="border-color: var(--warn)">
+              <strong style="color:var(--warn)">⚠️ تنبيه انخفاض المخزون (${lowStock.length})</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                ${lowStock.map(p => `<span class="pill" style="background:rgba(245,158,11,0.18);color:var(--warn)">${p.name}: ${p.stock}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="card">
+            <div class="row"><strong>أحدث الأوردرات</strong><button class="btn" id="goPos">+ بيع سريع</button></div>
+            ${state.data.orders.map(o => `
+              <div class="row">
+                <div>
+                  <strong>${o.id}</strong> • ${o.customer}
+                  <div style="font-size:11px;color:var(--muted)">السيلز: ${o.sales} • ${o.pay === 'credit' ? 'آجل' : 'نقدي'} • ${o.confirmed ? '✅ مستلم' : o.notified ? '📩 أبلغ المدير' : '⏳ قيد التسليم'}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <strong>${fmt(o.total)}</strong>
+                  <button class="btn ghost invBtn" data-id="${o.id}">فاتورة</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card">
+            <strong>🏆 ترتيب فريق السيلز</strong>
+            ${state.data.settings.sales.map(rep => {
+              const cnt = state.data.orders.filter(o => o.sales === rep).length;
+              return `<div class="row"><span>${rep}</span><span class="pill">${cnt} أوردر</span></div>`;
+            }).join('')}
+          </div>
+        `;
+        document.getElementById('goPos').onclick = () => { state.tab = 'pos'; render(); };
+        document.getElementById('homeCsvBtn').onclick = () => {
+          const rows = ['ID,Customer,Sales,Total,Confirmed', ...state.data.orders.map(o => `${o.id},"${o.customer}","${o.sales}",${o.total},${o.confirmed}`)];
+          const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'invoices.csv';
+          a.click();
+          toast('تم تصدير الفواتير CSV');
+        };
+        view.querySelectorAll('.invBtn').forEach(b => b.onclick = () => openInvoice(b.dataset.id));
+      }
+
+      if (state.tab === 'pos') {
+        const sum = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+        view.innerHTML = `
+          <div class="card">
+            <strong>السلع المتاحة</strong>
+            <div class="grid-2">
+              ${state.data.products.map(p => `
+                <div class="stat" style="text-align:right">
+                  <strong>${p.name}</strong>
+                  <div style="font-size:11px;color:var(--muted)">${p.cat} • مخزون ${p.stock}</div>
+                  <div class="row" style="padding:6px 0 0;border:none">
+                    <strong>${fmt(p.price)}</strong>
+                    <button class="btn addCart" data-id="${p.id}">+ إضافة</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <strong>السلة (${state.cart.reduce((s, i) => s + i.qty, 0)} بند • ${fmt(sum)})</strong>
+            ${state.cart.map(i => `<div class="row"><span>${i.name} × ${i.qty}</span><strong>${fmt(i.price * i.qty)}</strong></div>`).join('')}
+            <input id="cName" class="inp" placeholder="اسم العميل" />
+            <div class="grid-2">
+              <input id="cPhone" class="inp" placeholder="رقم الهاتف" />
+              <select id="cPay" class="inp"><option value="cash">نقدي</option><option value="credit">آجل / ذمم</option></select>
+            </div>
+            <select id="cSales" class="inp">
+              ${state.data.settings.sales.map(s => `<option value="${s}">${s}</option>`).join('')}
+            </select>
+            <button class="btn ok" id="doCheckout">إصدار فاتورة وخصم المخزون</button>
+          </div>
+        `;
+        view.querySelectorAll('.addCart').forEach(b => b.onclick = () => {
+          const p = state.data.products.find(x => x.id === b.dataset.id);
+          if (!p || p.stock <= 0) return toast('المخزون غير كافٍ');
+          const ex = state.cart.find(x => x.id === p.id);
+          if (ex) ex.qty += 1; else state.cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+          toast('تمت الإضافة للسلة');
+          render();
+        });
+        document.getElementById('doCheckout').onclick = () => {
+          if (!state.cart.length) return toast('السلة فارغة');
+          const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+          state.cart.forEach(i => {
+            const p = state.data.products.find(x => x.id === i.id);
+            if (p) p.stock = Math.max(0, p.stock - i.qty);
+          });
+          state.data.orders.unshift({
+            id: 'INV-' + Math.floor(1000 + Math.random() * 9000),
+            customer: document.getElementById('cName').value.trim() || 'عميل نقدي',
+            phone: document.getElementById('cPhone').value.trim(),
+            address: '',
+            sales: document.getElementById('cSales').value,
+            pay: document.getElementById('cPay').value,
+            total,
+            notified: false,
+            confirmed: false,
+            rating: 0
+          });
+          state.cart = [];
+          saveData();
+          toast('تم إصدار الفاتورة');
+          state.tab = 'orders';
+          render();
+        };
+      }
+
+      if (state.tab === 'products') {
+        view.innerHTML = `
+          <div class="card">
+            <strong>إضافة سلعة جديدة</strong>
+            <div class="grid-2">
+              <input id="pName" class="inp" placeholder="اسم السلعة" />
+              <input id="pCat" class="inp" placeholder="التصنيف" />
+            </div>
+            <div class="grid-2">
+              <input id="pPrice" type="number" class="inp" placeholder="السعر" />
+              <input id="pStock" type="number" class="inp" placeholder="الكمية بالمخزون" />
+            </div>
+            <button class="btn" id="addProd">+ حفظ السلعة</button>
+          </div>
+          <div class="card">
+            <strong>قائمة السلع (${state.data.products.length})</strong>
+            ${state.data.products.map(p => `
+              <div class="row">
+                <div><strong>${p.name}</strong><div style="font-size:11px;color:var(--muted)">${p.cat} • مخزون: ${p.stock}</div></div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span class="pill">${fmt(p.price)}</span>
+                  <button class="btn danger delProd" data-id="${p.id}">حذف</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        document.getElementById('addProd').onclick = () => {
+          const name = document.getElementById('pName').value.trim();
+          if (!name) return toast('أدخل اسم السلعة');
+          state.data.products.unshift({
+            id: 'p-' + Date.now(),
+            name,
+            cat: document.getElementById('pCat').value.trim() || 'عام',
+            price: Number(document.getElementById('pPrice').value || 0),
+            cost: 0,
+            stock: Number(document.getElementById('pStock').value || 0)
+          });
+          saveData();
+          toast('تمت إضافة السلعة');
+          render();
+        };
+        view.querySelectorAll('.delProd').forEach(b => b.onclick = () => {
+          state.data.products = state.data.products.filter(x => x.id !== b.dataset.id);
+          saveData();
+          toast('تم الحذف');
+          render();
+        });
+      }
+
+      if (state.tab === 'orders') {
+        view.innerHTML = `
+          <div class="card">
+            <strong>متابعة الأوردرات والتسليم</strong>
+            ${state.data.orders.map((o, idx) => `
+              <div class="row">
+                <div>
+                  <strong>${o.id}</strong> • ${o.customer} (${fmt(o.total)})
+                  <div style="font-size:11px;color:var(--muted)">السيلز: ${o.sales} • ${o.confirmed ? '✅ مؤكد' : o.notified ? '📩 تم إبلاغ المدير' : '⏳ قيد التسليم'}</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button class="btn ghost invBtn" data-id="${o.id}">فاتورة</button>
+                  ${!o.notified ? `<button class="btn warn notifyBtn" data-i="${idx}">إبلاغ المدير</button>` : ''}
+                  ${!o.confirmed ? `<button class="btn ok confBtn" data-i="${idx}">تأكيد الاستلام</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        view.querySelectorAll('.invBtn').forEach(b => b.onclick = () => openInvoice(b.dataset.id));
+        view.querySelectorAll('.notifyBtn').forEach(b => b.onclick = () => {
+          state.data.orders[Number(b.dataset.i)].notified = true;
+          saveData();
+          toast('تم إبلاغ المدير بالتسليم');
+          render();
+        });
+        view.querySelectorAll('.confBtn').forEach(b => b.onclick = () => {
+          state.data.orders[Number(b.dataset.i)].confirmed = true;
+          saveData();
+          toast('تم تأكيد الاستلام');
+          render();
+        });
+      }
+
+      if (state.tab === 'requests') {
+        view.innerHTML = `
+          <div class="card">
+            <strong>طلب توفير سلعة</strong>
+            <div class="grid-2">
+              <input id="rCust" class="inp" placeholder="اسم العميل" />
+              <input id="rItem" class="inp" placeholder="اسم السلعة المطلوبة" />
+            </div>
+            <button class="btn" id="sendReq">إرسال الطلب</button>
+          </div>
+          <div class="card">
+            <strong>الطلبات (${state.data.requests.length})</strong>
+            ${state.data.requests.map((r, i) => `
+              <div class="row">
+                <div><strong>${r.item}</strong> • ${r.customer}<div style="font-size:11px;color:var(--muted)">الحالة: ${r.status === 'available' ? 'متوفر' : 'قيد المراجعة'}</div></div>
+                ${state.role === 'admin' ? `<button class="btn ok availBtn" data-i="${i}">متوفر</button>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `;
+        document.getElementById('sendReq').onclick = () => {
+          const item = document.getElementById('rItem').value.trim();
+          if (!item) return toast('اكتب اسم السلعة');
+          state.data.requests.unshift({
+            id: 'REQ-' + Date.now(),
+            customer: document.getElementById('rCust').value.trim() || 'عميل',
+            item,
+            status: 'pending',
+            reply: ''
+          });
+          saveData();
+          toast('تم إرسال الطلب');
+          render();
+        };
+        view.querySelectorAll('.availBtn').forEach(b => b.onclick = () => {
+          state.data.requests[Number(b.dataset.i)].status = 'available';
+          saveData();
+          toast('تم التحديث');
+          render();
+        });
+      }
+
+      if (state.tab === 'admin') {
+        const baseUrl = 'https://yaseenabo399-creator.github.io/sales/';
+        const shareUrl = `${baseUrl}?role=customer`;
+        view.innerHTML = `
+          <div class="card">
+            <strong>إعدادات المتجر</strong>
+            <input id="sName" class="inp" value="${state.data.settings.storeName}" placeholder="اسم المتجر" />
+            <input id="sAddr" class="inp" value="${state.data.settings.storeAddress}" placeholder="العنوان" />
+            <button class="btn" id="saveSettings">حفظ الإعدادات</button>
+          </div>
+          <div class="card">
+            <strong>رابط العملاء والمشاركة</strong>
+            <input class="inp" readonly value="${shareUrl}" />
+            <div class="grid-2">
+              <button class="btn ok" id="copyLink">نسخ رابط العميل</button>
+              <button class="btn ghost" id="resetAll">استعادة الافتراضي</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('saveSettings').onclick = () => {
+          state.data.settings.storeName = document.getElementById('sName').value.trim() || 'نبض المبيعات PRO';
+          state.data.settings.storeAddress = document.getElementById('sAddr').value.trim();
+          saveData();
+          toast('تم حفظ الإعدادات');
+          render();
+        };
+        document.getElementById('copyLink').onclick = () => {
+          try {
+            const t = document.createElement('textarea');
+            t.value = shareUrl;
+            document.body.appendChild(t);
+            t.select();
+            document.execCommand('copy');
+            document.body.removeChild(t);
+            toast('تم نسخ رابط العملاء');
+          } catch {}
+        };
+        document.getElementById('resetAll').onclick = () => {
+          state.data = JSON.parse(JSON.stringify(SEED));
+          saveData();
+          toast('تمت الاستعادة');
+          render();
+        };
+      }
+    }
+
+    function openInvoice(id) {
+      const o = state.data.orders.find(x => x.id === id);
+      if (!o) return;
+      openModal(`فاتورة ${o.id}`, `
+        <div class="row"><span>العميل:</span><strong>${o.customer}</strong></div>
+        <div class="row"><span>السيلز:</span><strong>${o.sales}</strong></div>
+        <div class="row"><span>الإجمالي:</span><strong>${fmt(o.total)}</strong></div>
+        <button class="btn ok" style="width:100%;margin-top:8px" id="doPrint">🖨️ طباعة الفاتورة</button>
+      `);
+      document.getElementById('doPrint').onclick = () => {
+        const box = document.getElementById('printBox');
+        box.innerHTML = `<h2>${state.data.settings.storeName}</h2><p>فاتورة ${o.id} — العميل: ${o.customer} — الإجمالي: ${fmt(o.total)}</p>`;
+        box.style.display = 'block';
+        window.print();
+        box.style.display = 'none';
+      };
+    }
+
+    document.querySelectorAll('nav button').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+    document.getElementById('roleSelect').onchange = e => { state.role = e.target.value; render(); };
+    document.getElementById('themeBtn').onclick = () => { state.light = !state.light; render(); };
+    document.getElementById('modalClose').onclick = closeModal;
+    document.getElementById('modalBg').onclick = e => { if (e.target.id === 'modalBg') closeModal(); };
+
+    const qRole = new URLSearchParams(location.search).get('role');
+    if (['admin', 'sales', 'customer'].includes(qRole)) {
+      state.role = qRole;
+      if (qRole === 'customer') state.tab = 'orders';
+    }
+    render();
+  </script>
+</body>
+</html>
